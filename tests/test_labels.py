@@ -1,3 +1,5 @@
+from datetime import date
+
 import matplotlib.pyplot as plt
 import numpy as np
 import pytest
@@ -50,42 +52,39 @@ def test_apply_subplot_labels_flattens_axes_and_uses_uppercase():
     assert [axis.texts[0].get_text() for axis in result] == ["A", "B", "C", "D"]
 
 
-def test_add_significance_label_draws_top_marker_and_label():
-    _, ax = plt.subplots()
-
-    result = add_significance_label(ax, (1, 3), label="*", which="top")
-
-    assert result is ax
-    assert len(ax.lines) == 3
-    assert all(min(line.get_ydata()) > 1 for line in ax.lines)
-    assert ax.texts[0].get_text() == "*"
-
-
 @pytest.mark.parametrize(
-    ("which", "coordinate_getter"),
+    ("which", "outside", "expected_label_position", "expected_alignment"),
     [
-        ("bottom", lambda line: line.get_ydata()),
-        ("right", lambda line: line.get_xdata()),
+        ("top", lambda line: min(line.get_ydata()) > 1, (2, 1.06), ("center", "bottom")),
+        ("bottom", lambda line: max(line.get_ydata()) < 0, (2, -0.06), ("center", "top")),
+        ("left", lambda line: max(line.get_xdata()) < 0, (-0.06, 2), ("right", "center")),
+        ("right", lambda line: min(line.get_xdata()) > 1, (1.06, 2), ("left", "center")),
     ],
 )
-@pytest.mark.xfail(
-    reason="https://github.com/pssachdeva/mpl-lego/issues/2",
-    strict=True,
-)
-def test_add_significance_label_uses_requested_lower_or_right_side(
-    which, coordinate_getter
+def test_add_significance_label_uses_requested_side(
+    which, outside, expected_label_position, expected_alignment
 ):
     _, ax = plt.subplots()
 
-    add_significance_label(ax, (1, 3), which=which)
-    outside_coordinates = np.concatenate(
-        [np.asarray(coordinate_getter(line)) for line in ax.lines]
-    )
+    result = add_significance_label(ax, (1, 3), label="*", which=which)
 
-    if which == "bottom":
-        assert np.max(outside_coordinates) < 0
-    else:
-        assert np.min(outside_coordinates) > 1
+    assert result is ax
+    assert len(ax.lines) == 3
+    assert all(outside(line) for line in ax.lines)
+    label = ax.texts[0]
+    assert label.get_text() == "*"
+    assert label.get_position() == pytest.approx(expected_label_position)
+    assert (label.get_ha(), label.get_va()) == expected_alignment
+
+
+@pytest.mark.parametrize("which", ["top", "bottom", "left", "right"])
+def test_add_significance_label_accepts_dates_without_label(which):
+    _, ax = plt.subplots()
+
+    add_significance_label(ax, (date(2026, 1, 1), date(2026, 1, 3)), which=which)
+
+    assert len(ax.lines) == 3
+    assert not ax.texts
 
 
 @pytest.mark.parametrize(

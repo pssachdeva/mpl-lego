@@ -197,10 +197,10 @@ def add_significance_label(
     min_bound = np.min(bounds)
     max_bound = np.max(bounds)
 
-    if which == "top" or which == "bottom":
+    if which == "top" or which == "right":
         min_stub = 1 + spacing
         max_stub = 1 + spacing + width
-    elif which == "left" or which == "right":
+    elif which == "bottom" or which == "left":
         min_stub = -spacing
         max_stub = -spacing - width
 
@@ -246,13 +246,19 @@ def add_significance_label(
         transform=trans,
         clip_on=False)
     if label is not None:
+        if which == 'top' or which == 'bottom':
+            x, y, ha = np.mean(bounds), max_stub, 'center'
+            va = 'bottom' if which == 'top' else 'top'
+        else:
+            x, y, va = max_stub, np.mean(bounds), 'center'
+            ha = 'left' if which == 'right' else 'right'
         ax.text(
-            x=np.mean(bounds),
-            y=max_stub,
+            x=x,
+            y=y,
             s=label,
             transform=trans,
-            ha='center',
-            va='bottom',
+            ha=ha,
+            va=va,
             fontsize=fontsize,
             clip_on=False)
     return ax
