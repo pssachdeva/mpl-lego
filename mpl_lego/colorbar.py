@@ -19,11 +19,14 @@ def scale_values_to_cmap(values, cmap):
     -------
     colors : np.ndarray, shape (n_values, 4)
         The RGBA color values corresponding to each value, spanning the entire
-        color map.
+        color map. If all values are equal, they are assigned the lowest color
+        of the colormap.
     """
-    min_val = np.min(values)
-    max_val = np.max(values)
-    scaled_values = (values - min_val) / max_val
+    values = np.asanyarray(values, dtype=float)
+    scaled_values = values - np.min(values)
+    value_range = np.max(scaled_values)
+    if value_range > 0:
+        scaled_values = scaled_values / value_range
     colors = plt.get_cmap(cmap)((255 * scaled_values).astype('int'))
     return colors
 
