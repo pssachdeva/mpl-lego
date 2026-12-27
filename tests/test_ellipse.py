@@ -30,10 +30,6 @@ def test_plot_cov_ellipse_can_include_mean_marker():
     np.testing.assert_allclose(ax.collections[0].get_offsets(), [[2.0, 3.0]])
 
 
-@pytest.mark.xfail(
-    reason="https://github.com/pssachdeva/mpl-lego/issues/3",
-    strict=True,
-)
 def test_plot_cov_ellipse_can_mark_default_mean():
     ax = plot_cov_ellipse(np.eye(2), include_mu=True)
 

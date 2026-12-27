@@ -14,10 +14,13 @@ def plot_cov_ellipse(cov, mu=None, ax=None, n_std=2.0, include_mu=False,
     cov : np.ndarray, shape (2, 2)
         The covariance matrix.
     mu : np.ndarray, shape (2,)
-        The center of the covariance matrix, if desired.
+        The center of the covariance matrix. If None, the ellipse is centered
+        at (0, 0).
     ax : matplotlib axis
         The axis on which to plot the covariance ellipse. If None, a new one
         will be created.
+    include_mu : bool
+        If True, marks the center of the ellipse, even if mu is None.
     **kwargs : keyword arguments
         Arguments for the ellipse artist.
 
@@ -52,6 +55,6 @@ def plot_cov_ellipse(cov, mu=None, ax=None, n_std=2.0, include_mu=False,
         **kwargs)
     ellipse.set_transform(transform + ax.transData)
     if include_mu:
-        ax.scatter(mu[0], mu[1], color=mu_color)
+        ax.scatter(mu_x, mu_y, color=mu_color)
     ax.add_patch(ellipse)
     return ax
